@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 struct Transition {
     int from;
     char symbol; // '\0' represents epsilon
@@ -26,26 +28,26 @@ public:
     }
 
     void print(int start, int accept) const {
-        std::cout << "\nStates: ";
+        cout << "\nStates: ";
         for (int i = 0; i < stateCount; ++i) {
-            std::cout << i << (i + 1 == stateCount ? '\n' : ' ');
+            cout << i << (i + 1 == stateCount ? '\n' : ' ');
         }
 
-        std::cout << "Start state: " << start << '\n';
-        std::cout << "Accept state: " << accept << "\nTransitions:\n";
+        cout << "Start state: " << start << '\n';
+        cout << "Accept state: " << accept << "\nTransitions:\n";
 
         for (const auto& t : transitions) {
-            std::cout << "  " << t.from << " --"
-                      << (t.symbol == '\0' ? "eps" : std::string(1, t.symbol))
-                      << "--> " << t.to << '\n';
+            cout << "  " << t.from << " --"
+                 << (t.symbol == '\0' ? "eps" : std::string(1, t.symbol))
+                 << "--> " << t.to << '\n';
         }
     }
 
     bool accepts(const std::string& text, int start, int accept) const {
-        std::set<int> current = epsilonClosure({start});
+        set<int> current = epsilonClosure({start});
 
         for (char ch : text) {
-            std::set<int> next;
+            set<int> next;
 
             for (int state : current) {
                 for (const auto& t : transitions) {
@@ -62,12 +64,12 @@ public:
     }
 
     int stateCount = 0;
-    std::vector<Transition> transitions;
+    vector<Transition> transitions;
 
 private:
-    std::set<int> epsilonClosure(const std::set<int>& initial) const {
-        std::set<int> result = initial;
-        std::vector<int> pending(initial.begin(), initial.end());
+    set<int> epsilonClosure(const std::set<int>& initial) const {
+        set<int> result = initial;
+        vector<int> pending(initial.begin(), initial.end());
 
         while (!pending.empty()) {
             int state = pending.back();
@@ -93,7 +95,7 @@ public:
         Fragment result = parseExpression();
 
         if (pos != input.size()) {
-            throw std::runtime_error("Unexpected character in expression.");
+            throw runtime_error("Unexpected character in expression.");
         }
 
         return result;
@@ -102,8 +104,8 @@ public:
     NFA nfa;
 
 private:
-    const std::string& input;
-    std::size_t pos = 0;
+    const string& input;
+    size_t pos = 0;
 
     char peek() const {
         return pos < input.size() ? input[pos] : '\0';
@@ -204,8 +206,8 @@ private:
 };
 
 int main() {
-    std::string regex;
-    std::cout << "Enter a regular expression: ";
+    string regex;
+    cout << "Enter a regular expression: ";
 
     if (!std::getline(std::cin, regex)) {
         return 0;
@@ -217,23 +219,23 @@ int main() {
 
         parser.nfa.print(automaton.start, automaton.accept);
 
-        std::cout << "\nEnter strings to test (:quit to exit):\n";
-        std::string input;
+        cout << "\nEnter strings to test (:quit to exit):\n";
+        string input;
 
         while (true) {
-            std::cout << "> ";
+            cout << "> ";
 
             if (!std::getline(std::cin, input) || input == ":quit") {
                 break;
             }
 
-            std::cout << (parser.nfa.accepts(
+            cout << (parser.nfa.accepts(
                               input, automaton.start, automaton.accept)
                               ? "Accepted\n"
                               : "Rejected\n");
         }
     } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << '\n';
+        cerr << "Error: " << error.what() << '\n';
         return 1;
     }
 
