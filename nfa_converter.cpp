@@ -38,12 +38,12 @@ public:
 
         for (const auto& t : transitions) {
             cout << "  " << t.from << " --"
-                 << (t.symbol == '\0' ? "eps" : std::string(1, t.symbol))
+                 << (t.symbol == '\0' ? "eps" : string(1, t.symbol))
                  << "--> " << t.to << '\n';
         }
     }
 
-    bool accepts(const std::string& text, int start, int accept) const {
+    bool accepts(const string& text, int start, int accept) const {
         set<int> current = epsilonClosure({start});
 
         for (char ch : text) {
@@ -67,7 +67,7 @@ public:
     vector<Transition> transitions;
 
 private:
-    set<int> epsilonClosure(const std::set<int>& initial) const {
+    set<int> epsilonClosure(const set<int>& initial) const {
         set<int> result = initial;
         vector<int> pending(initial.begin(), initial.end());
 
@@ -89,7 +89,7 @@ private:
 
 class Parser {
 public:
-    explicit Parser(const std::string& regex) : input(regex) {}
+    explicit Parser(const string& regex) : input(regex) {}
 
     Fragment parse() {
         Fragment result = parseExpression();
@@ -183,7 +183,7 @@ private:
             Fragment fragment = parseExpression();
 
             if (peek() != ')') {
-                throw std::runtime_error("Missing closing parenthesis.");
+                throw runtime_error("Missing closing parenthesis.");
             }
 
             ++pos;
@@ -193,7 +193,7 @@ private:
         char symbol = peek();
         if (symbol == '\0' || symbol == ')' || symbol == '|' ||
             symbol == '*' || symbol == '+') {
-            throw std::runtime_error("Expected a literal or parenthesized expression.");
+            throw runtime_error("Expected a literal or parenthesized expression.");
         }
 
         ++pos;
@@ -209,7 +209,7 @@ int main() {
     string regex;
     cout << "Enter a regular expression: ";
 
-    if (!std::getline(std::cin, regex)) {
+    if (!getline(cin, regex)) {
         return 0;
     }
 
@@ -225,7 +225,7 @@ int main() {
         while (true) {
             cout << "> ";
 
-            if (!std::getline(std::cin, input) || input == ":quit") {
+            if (!getline(cin, input) || input == ":quit") {
                 break;
             }
 
@@ -234,7 +234,7 @@ int main() {
                               ? "Accepted\n"
                               : "Rejected\n");
         }
-    } catch (const std::exception& error) {
+    } catch (const exception& error) {
         cerr << "Error: " << error.what() << '\n';
         return 1;
     }
